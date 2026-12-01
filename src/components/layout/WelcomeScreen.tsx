@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, LogIn, UserPlus, Globe, ArrowLeft, CheckCircle2 } from 'lucide-react';
 
 interface WelcomeScreenProps {
-  onEnterAsGuest: () => void;
+  onEnterAsGuest?: () => void;
   isAuthAvailable?: boolean;
   onSignIn?: (identifier: string, password: string) => Promise<void>;
   onSignUp?: (
@@ -13,7 +13,6 @@ interface WelcomeScreenProps {
 }
 
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
-  onEnterAsGuest,
   isAuthAvailable = false,
   onSignIn,
   onSignUp,
@@ -85,17 +84,9 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         <div className="mt-8 w-full bg-[#101B30] border border-[#263D5C] rounded-2xl p-5 sm:p-6 space-y-3 shadow-2xl">
           {authMode === 'none' ? (
             <>
-              {/* Play as Guest */}
-              <button
-                type="button"
-                onClick={onEnterAsGuest}
-                className="w-full py-3.5 px-5 rounded-xl bg-[#39FF88] hover:bg-[#52FF99] text-[#080F1E] font-ui text-base sm:text-lg font-bold flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer whitespace-nowrap"
-              >
-                <span>Play as Guest</span>
-                <ArrowRight className="w-5 h-5 shrink-0" />
-              </button>
-
-              <div className="pt-1 border-t border-[#263D5C]/80" />
+              <p className="font-ui text-sm sm:text-base text-[#CBD5E1] pb-1">
+                Create a free account or sign in to start training.
+              </p>
 
               {isAuthAvailable ? (
                 <>
@@ -119,10 +110,11 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                       setAuthNotice(null);
                       setAuthMode('signup');
                     }}
-                    className="w-full py-3.5 px-4 rounded-xl bg-[#14233A] hover:bg-[#192C47] border border-[#263D5C] hover:border-[#39FF88]/50 text-[#F1F5F9] font-ui text-base font-semibold flex items-center justify-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+                    className="w-full py-3.5 px-4 rounded-xl bg-[#39FF88] hover:bg-[#52FF99] text-[#080F1E] font-ui text-base sm:text-lg font-bold flex items-center justify-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <UserPlus className="w-4 h-4 text-[#39FF88] shrink-0" />
-                    <span>Create Account</span>
+                    <UserPlus className="w-5 h-5 shrink-0" />
+                    <span>Create Free Account</span>
+                    <ArrowRight className="w-5 h-5 shrink-0" />
                   </button>
                 </>
               ) : (

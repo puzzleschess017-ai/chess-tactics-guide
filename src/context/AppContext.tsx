@@ -94,7 +94,8 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentNav, setCurrentNav] = useState<NavSectionId>('dashboard');
-  const [isGuestSession, setIsGuestSession] = useState<boolean>(() => readGuestSessionActive());
+  // Guest play is disabled: every visitor must register / sign in to play.
+  const [isGuestSession, setIsGuestSession] = useState<boolean>(false);
   const [authUser, setAuthUser] = useState<AuthenticatedUser | null>(null);
   const isRegisteringRef = useRef<boolean>(false);
   const [isAuthChecking, setIsAuthChecking] = useState<boolean>(() => isSupabaseConfigured);
@@ -115,8 +116,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const persistQueueRef = useRef<Promise<void>>(Promise.resolve());
 
   // Clean up any legacy permanent Guest localStorage flag on startup
+  // and drop any Guest session left over from before guest play was removed
   useEffect(() => {
     clearLegacyGuestPersistence();
+    if (readGuestSessionActive()) writeGuestSessionActive(false);
   }, []);
 
   // Restore real authenticated session persistently when auth provider is configured
@@ -148,7 +151,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const isAuthenticated = Boolean(authUser);
-  const canAccessApp = isAuthenticated || isGuestSession;
+  // Only registered, signed-in users can access any training mode
+  const canAccessApp = isAuthenticated;
 
   // Load persisted training state once the user is either authenticated or in an active Guest session
   useEffect(() => {
@@ -186,10 +190,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [canAccessApp, state.settings.general.darkTheme]);
 
+  // Kept for API compatibility; guest play is no longer allowed
   const enterAsGuest = useCallback(() => {
-    writeGuestSessionActive(true);
-    setIsGuestSession(true);
-    setCurrentNav('dashboard');
+    writeGuestSessionActive(false);
+    setIsGuestSession(false);
   }, []);
 
   const signInWithEmail = useCallback(async (identifier: string, password: string) => {
